@@ -1,0 +1,199 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <link rel="icon" href="data:,">
+    <title>Orbita - Mengenal Tata Surya</title>
+    <style>
+        body {
+            font: 16px/1.5 Arial, sans-serif;
+            color: #233550;
+            background: #eff4fa;
+            max-width: 760px;
+            margin: 30px auto;
+            padding: 0 14px;
+        }
+        header, footer { text-align: center; }
+        h1 { margin: 0; color: #26578f; letter-spacing: 3px; }
+        h2 { font-size: 20px; margin: 0 0 12px; }
+        section {
+            background: white;
+            border: 1px solid #d2dfed;
+            border-radius: 8px;
+            padding: 20px;
+            margin: 18px 0;
+        }
+        select, button {
+            font: inherit;
+            padding: 6px 12px;
+            border: 1px solid #aabbcf;
+            border-radius: 5px;
+            background: white;
+            color: inherit;
+            cursor: pointer;
+        }
+        button { margin: 4px 4px 4px 0; }
+        button:hover, button:focus-visible { background: #deecff; }
+        #gambar {
+            float: right;
+            width: 80px;
+            height: 80px;
+            border-radius: 50%;
+            margin: 12px 18px 12px 26px;
+            box-shadow: inset -12px -7px 15px #0003;
+        }
+        .cincin::after {
+            content: "";
+            display: block;
+            width: 120px;
+            height: 22px;
+            margin: 24px 0 0 -25px;
+            border: 5px solid #b39268;
+            border-radius: 50%;
+            transform: rotate(-20deg);
+        }
+        table { width: 100%; border-collapse: collapse; font-size: 14px; }
+        th, td { padding: 7px; text-align: right; border-bottom: 1px solid #dae2ed; }
+        th { background: #e2eefb; }
+        th:first-child, td:first-child { text-align: left; }
+        .pilihan { background: #fff1cd; }
+        #pesan { font-weight: bold; }
+        footer, a { color: #496583; font-size: 13px; }
+        @media (max-width: 500px) {
+            section { padding: 14px; }
+            #gambar { float: none; margin: 20px auto; display: flow-root; }
+            th, td { padding: 6px 3px; font-size: 12px; }
+        }
+    </style>
+</head>
+<body>
+    <header>
+        <h1>ORBITA</h1>
+        Mengenal delapan planet dalam tata surya
+    </header>
+    <section>
+        <div id="gambar" aria-hidden="true"></div>
+        <label for="pilih">Pilih planet </label>
+        <select id="pilih" onchange="tampilkan()"></select>
+        <h2 id="nama" style="margin-top:14px"></h2>
+        <p id="info"></p>
+    </section>
+    <section>
+        <h2>Perbandingan Planet</h2>
+        <table>
+            <thead>
+                <tr><th>Planet</th><th>Diameter<br>(km)</th><th>Jarak ke Matahari<br>(juta km)</th><th>Orbit<br>(hari)</th></tr>
+            </thead>
+            <tbody id="data"></tbody>
+        </table>
+    </section>
+    <section>
+        <h2>Kuis Singkat</h2>
+        <p id="soal"></p>
+        <div id="jawaban"></div>
+        <div id="pesan" aria-live="polite"></div>
+        <button id="lanjut" onclick="berikutnya()" hidden>Lanjut</button>
+    </section>
+    <footer>Data planet dari <a href="https://nssdc.gsfc.nasa.gov/planetary/factsheet/">NASA Planetary Fact Sheet</a></footer>
+
+    <script>
+        const planet = [
+            ['Merkurius', '#b4a69d', 4879, 57.9, 88, 'Planet paling kecil dan paling dekat dengan Matahari.'],
+            ['Venus', '#edaf62', 12104, 108.2, 224.7, 'Atmosfer yang tebal membuat Venus menjadi planet terpanas.'],
+            ['Bumi', '#569de0', 12756, 149.6, 365.2, 'Planet tempat kita tinggal. Sebagian besar permukaannya tertutup air.'],
+            ['Mars', '#da7452', 6792, 228, 687, 'Mars dijuluki Planet Merah karena permukaannya kaya oksida besi.'],
+            ['Jupiter', '#d9a47e', 142984, 778.5, 4331, 'Planet terbesar di tata surya. Bintik Merah Besar di Jupiter adalah badai raksasa.'],
+            ['Saturnus', '#edc490', 120536, 1432, 10747, 'Saturnus terkenal dengan cincinnya yang tersusun dari kepingan es dan batuan.'],
+            ['Uranus', '#81d3df', 51118, 2867, 30589, 'Sumbu rotasinya sangat miring sehingga Uranus tampak menggelinding saat mengorbit.'],
+            ['Neptunus', '#4775d5', 49528, 4515, 59800, 'Planet terjauh dari Matahari. Satu tahun di Neptunus hampir sama dengan 164 tahun Bumi.']
+        ];
+
+        const pilih = document.getElementById('pilih');
+        const tabel = document.getElementById('data');
+
+        planet.forEach(function(p, i) {
+            pilih.add(new Option(p[0], i));
+            let baris = tabel.insertRow();
+            for (let j of [0, 2, 3, 4]) {
+                baris.insertCell().textContent = p[j].toLocaleString('id-ID');
+            }
+        });
+
+        function tampilkan() {
+            let i = pilih.selectedIndex;
+            let p = planet[i];
+            document.getElementById('nama').textContent = p[0] + ' — Planet ke-' + (i + 1);
+            document.getElementById('info').textContent = p[5];
+            let gambar = document.getElementById('gambar');
+            gambar.style.backgroundColor = p[1];
+            gambar.className = p[0] === 'Saturnus' ? 'cincin' : '';
+
+            for (let j = 0; j < planet.length; j++) {
+                tabel.rows[j].className = j === i ? 'pilihan' : '';
+            }
+        }
+        pilih.value = 5;
+        tampilkan();
+
+        const kuis = [
+            ['Planet mana yang paling besar?', ['Bumi', 'Jupiter', 'Saturnus'], 'Jupiter'],
+            ['Planet mana yang dijuluki Planet Merah?', ['Mars', 'Venus', 'Uranus'], 'Mars'],
+            ['Planet mana yang memiliki periode orbit 88 hari?', ['Neptunus', 'Bumi', 'Merkurius'], 'Merkurius'],
+            ['Planet mana yang paling panas?', ['Merkurius', 'Venus', 'Mars'], 'Venus'],
+            ['Planet mana yang paling jauh dari Matahari?', ['Neptunus', 'Uranus', 'Saturnus'], 'Neptunus']
+        ];
+        let nomor = 0;
+        let skor = 0;
+        const soal = document.getElementById('soal');
+        const jawaban = document.getElementById('jawaban');
+        const pesan = document.getElementById('pesan');
+        const lanjut = document.getElementById('lanjut');
+
+        function tampilSoal() {
+            soal.textContent = (nomor + 1) + '. ' + kuis[nomor][0];
+            jawaban.replaceChildren();
+            pesan.textContent = '';
+            lanjut.hidden = true;
+
+            for (let pilihan of kuis[nomor][1]) {
+                let tombol = document.createElement('button');
+                tombol.textContent = pilihan;
+                tombol.onclick = function() {
+                    let kunci = kuis[nomor][2];
+                    if (pilihan === kunci) {
+                        skor++;
+                        pesan.textContent = 'Benar!';
+                    } else {
+                        pesan.textContent = 'Jawaban yang benar adalah ' + kunci + '.';
+                    }
+                    jawaban.replaceChildren();
+                    lanjut.hidden = false;
+                    lanjut.textContent = nomor === kuis.length - 1 ? 'Lihat skor' : 'Soal berikutnya';
+                };
+                jawaban.append(tombol);
+            }
+        }
+
+        function berikutnya() {
+            if (nomor >= kuis.length - 1) {
+                if (soal.textContent === 'Kuis selesai') {
+                    nomor = 0;
+                    skor = 0;
+                    tampilSoal();
+                    return;
+                }
+                nomor++;
+                soal.textContent = 'Kuis selesai';
+                jawaban.replaceChildren();
+                pesan.textContent = 'Skor kamu ' + skor + ' dari ' + kuis.length;
+                lanjut.textContent = 'Ulangi kuis';
+            } else {
+                nomor++;
+                tampilSoal();
+            }
+        }
+        tampilSoal();
+    </script>
+</body>
+</html>
